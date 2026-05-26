@@ -1,31 +1,24 @@
 name: CI
-
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
+    branches: [main, dev]
 permissions:
   contents: read
-
 jobs:
   test:
-    name: Build and test
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Checkout latr-kit
+      - name: Checkout latr-kit sibling
         uses: actions/checkout@v4
         with:
           repository: Stygian-Tech/latr-kit
           path: latr-kit
-
-      - name: Run checks
-        run: bash scripts/check.sh
+      - name: Link latr-kit for local path dependency
+        run: |
+          if [[ ! -d ../latr-kit ]]; then
+            ln -s "$GITHUB_WORKSPACE/latr-kit" ../latr-kit
+          fi
+      - run: bash scripts/check.sh
