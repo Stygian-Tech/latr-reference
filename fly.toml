@@ -1,0 +1,41 @@
+# Deploy from latr-reference (app directory):
+#   bash deploy.sh dev
+# Or:
+#   bash prepare-docker.sh && fly deploy --config fly.toml --app latr-reference-dev --remote-only
+
+app = 'latr-reference-dev'
+primary_region = 'ams'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[deploy]
+  wait_timeout = '10m0s'
+
+[env]
+  PORT = '8080'
+  APP_ENV = 'dev'
+  OAUTH_PUBLIC_ORIGIN = 'https://your-latr-web.example'
+  # OAUTH_GATEWAY_REQUIRE_KNOWN_CLIENT = 'true'
+  # OAUTH_GATEWAY_ALLOWED_CLIENT_IDS = 'https://your-latr-web.example/client-metadata.json'
+  # LATR_GATEWAY_REQUIRE_CLIENT_API_KEY = 'true'
+  # LATR_GATEWAY_CLIENT_API_KEYS = 'latr-web=REPLACE_ME'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '1m0s'
+    method = 'GET'
+    path = '/health'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
